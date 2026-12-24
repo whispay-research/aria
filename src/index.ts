@@ -34,6 +34,16 @@ export async function contacts(input: string, blocks: number, o: { rpc?: string;
   }
   return { address, fromBlock: Number(from), toBlock: Number(to), list: [...seen].map(([k, x]) => ({ address: k, in: formatUnits(x.in, 6), out: formatUnits(x.out, 6), transfers: x.transfers })).sort((p, q) => q.transfers - p.transfers) };
 }
+export type Links = { direct: [Hex, Hex][]; shared: { address: Hex; with: Hex[] }[] };
+/** What connects a group of addresses: transfers between them, and other addresses that two or more of them used. */
+export function links(all: Contacts[]): Links {
+  const group = new Set(all.map((c) => c.address)), direct = new Map<string, [Hex, Hex]>(), others = new Map<Hex, Set<Hex>>();
+  for (const c of all) for (const { address } of c.list) {
+    if (group.has(address)) { const pair = [c.address, address].sort() as [Hex, Hex]; direct.set(pair.join(), pair); }
+    else others.set(address, (others.get(address) ?? new Set<Hex>()).add(c.address));
+  }
+  return { direct: [...direct.values()], shared: [...others].filter(([, w]) => w.size > 1).map(([address, w]) => ({ address, with: [...w] })) };
+}
 async function connect(url = RPC) {
   const c = createPublicClient({ transport: http(url) }), id = await c.getChainId();
   if (id !== CHAIN_ID) throw new Error(`This node is on chain ${id}. Use a node of Robinhood Chain (${CHAIN_ID}).`);

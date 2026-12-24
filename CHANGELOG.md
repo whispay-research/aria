@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.4.0
+
+Accepts more than one address. With `--contacts`, it shows direct transfers and shared contacts.
+
 ## v0.3.0
 
 Adds `--contacts` and `contacts`. They show who moved USDG to or from the address in the last blocks.

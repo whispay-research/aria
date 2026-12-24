@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { encodeAbiParameters, encodeEventTopics, pad, parseAbi, toHex, zeroHash } from "viem";
-import { contacts, explain, REGISTRY, report, USDG } from "../src/index.ts";
+import { contacts, explain, links, REGISTRY, report, USDG } from "../src/index.ts";
 import { node } from "./node.ts";
 
 const A = "0x1111111111111111111111111111111111111111", HEAD = 10_000_000;
@@ -46,5 +46,12 @@ test("lists who moved USDG with the address, inside the range only", async () =>
     assert.deepEqual([r.fromBlock, r.toBlock], [801, 1000]);
     assert.deepEqual(r.list, [{ address: B, in: "2", out: "5", transfers: 2 }, { address: C, in: "1", out: "0", transfers: 1 }]);
     for (const bad of [0, 1.5, NaN, 50_001]) await assert.rejects(contacts(A, bad, { rpc: n.url }), /500 requests/);
+  } finally { n.close(); }
+});
+test("finds what connects two addresses", async () => {
+  const D = `0x${"4".repeat(40)}`, n = await node(ledger([[A, B, 5, 990], [C, A, 1, 950], [B, C, 4, 900], [D, A, 1, 900]]));
+  try {
+    const r = links([await contacts(A, 200, { rpc: n.url }), await contacts(B, 200, { rpc: n.url })]);
+    assert.deepEqual(r, { direct: [[A, B]], shared: [{ address: C, with: [A, B] }] });
   } finally { n.close(); }
 });

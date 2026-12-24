@@ -7,7 +7,7 @@ A normal address shows its balance, its history and its activity. This tool read
 ## Command
 
 ```sh
-npx -y https://github.com/whispay-research/aria/releases/download/v0.3.0/whispay-aria-0.3.0.tgz <0x address>
+npx -y https://github.com/whispay-research/aria/releases/download/v0.4.0/whispay-aria-0.4.0.tgz <0x address>
 ```
 
 The report contains:
@@ -19,6 +19,8 @@ The report contains:
 - a note when the address registered a Whispay address in the ERC-6538 registry
 
 `--contacts <n>` also shows each address that moved USDG to or from this address in the last `n` blocks. The default public node allows 100 blocks in one request, so 50,000 blocks is the limit there. With your own node, use a larger `--step`.
+
+Give two or more addresses with `--contacts` to see what connects them: transfers between them, and other addresses that they share. An exchange or an app can also be a shared address, so a link does not show that one person owns both.
 
 Use `--json` for JSON. Use `--rpc <url>` for your own archive node.
 
