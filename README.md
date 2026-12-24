@@ -1,0 +1,47 @@
+# aria
+
+See what an address on Robinhood Chain (id 4663) shows to everyone.
+
+A normal address shows its balance, its history and its activity. This tool reads these facts from the chain and tells you what an observer sees.
+
+## Command
+
+```sh
+npx -y https://github.com/whispay-research/aria/releases/download/v0.1.0/whispay-aria-0.1.0.tgz <0x address>
+```
+
+The report contains:
+
+- the ETH and USDG balances now
+- the balances 1, 7 and 30 days ago
+- the number of transactions that the address sent
+- a note when the address has code
+
+Use `--json` for JSON. Use `--rpc <url>` for your own archive node.
+
+## Library
+
+```ts
+import { report } from "whispay-aria";
+
+const r = await report("0x…");
+r.leaks; // plain sentences
+r.past;  // balances in the past, with the block and its time
+```
+
+## Limits
+
+- The node that you use can see which address you check.
+- The report reads ETH and USDG only. It does not read other tokens.
+- The report does not guess the owner of an address.
+
+## Test
+
+```sh
+pnpm install
+pnpm check && pnpm test
+```
+
+The tests use a small local node with fixed answers. They need no network.
+
+Apache-2.0
