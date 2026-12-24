@@ -11,6 +11,35 @@ export const RPC = "https://robinhood.drpc.org";
 export type Point = { days: number; block: number; at: string; eth: string; usdg: string };
 export type Report = { address: Hex; block: number; at: string; eth: string; usdg: string; sent: number; contract: boolean; registered: boolean; past: Point[]; leaks: string[] };
 
+export type Contact = { address: Hex; in: string; out: string; transfers: number };
+export type Contacts = { address: Hex; fromBlock: number; toBlock: number; list: Contact[] };
+const transfer = parseAbi(["event Transfer(address indexed from, address indexed to, uint256 value)"]);
+/** Each address that moved USDG to or from this address in the last blocks. A public node allows 100 blocks in one request. */
+export async function contacts(input: string, blocks: number, o: { rpc?: string; step?: number } = {}): Promise<Contacts> {
+  if (!isAddress(input, { strict: false })) throw new Error("Type a full address. It starts with 0x and has 42 characters.");
+  const step = o.step ?? 100;
+  if (!Number.isInteger(blocks) || blocks < 1 || !Number.isInteger(step) || step < 1 || blocks / step > 500) throw new Error("Use 1 block or more, and 500 requests at most. Your own node allows a larger step.");
+  const address = getAddress(input), c = await connect(o.rpc), to = await c.getBlockNumber(), from = to - BigInt(blocks) + 1n > 0n ? to - BigInt(blocks) + 1n : 0n;
+  const seen = new Map<Hex, { in: bigint; out: bigint; transfers: number }>();
+  for (let a = from; a <= to; a += BigInt(step)) {
+    const range = { address: USDG, abi: transfer, eventName: "Transfer", fromBlock: a, toBlock: a + BigInt(step) - 1n < to ? a + BigInt(step) - 1n : to, strict: true } as const;
+    const [got, gave] = await Promise.all([c.getContractEvents({ ...range, args: { to: address } }), c.getContractEvents({ ...range, args: { from: address } })]);
+    // A transfer to itself is in both lists and has no other person.
+    for (const l of [...got, ...gave]) {
+      const mine = l.args.to === address, other = mine ? l.args.from : l.args.to;
+      if (other === address) continue;
+      const x = seen.get(other) ?? { in: 0n, out: 0n, transfers: 0 };
+      x[mine ? "in" : "out"] += l.args.value; x.transfers++; seen.set(other, x);
+    }
+  }
+  return { address, fromBlock: Number(from), toBlock: Number(to), list: [...seen].map(([k, x]) => ({ address: k, in: formatUnits(x.in, 6), out: formatUnits(x.out, 6), transfers: x.transfers })).sort((p, q) => q.transfers - p.transfers) };
+}
+async function connect(url = RPC) {
+  const c = createPublicClient({ transport: http(url) }), id = await c.getChainId();
+  if (id !== CHAIN_ID) throw new Error(`This node is on chain ${id}. Use a node of Robinhood Chain (${CHAIN_ID}).`);
+  return c;
+}
+
 /** Text for each fact that an observer gets with no permission. It states only what the chain shows. */
 export function explain(r: Omit<Report, "leaks">): string[] {
   const out = [`Balance: everyone can see ${r.eth} ETH and ${r.usdg} USDG.`];
@@ -23,9 +52,7 @@ export function explain(r: Omit<Report, "leaks">): string[] {
 
 export async function report(input: string, url = RPC, days = [1, 7, 30]): Promise<Report> {
   if (!isAddress(input, { strict: false })) throw new Error("Type a full address. It starts with 0x and has 42 characters.");
-  const address = getAddress(input), c = createPublicClient({ transport: http(url) }), id = await c.getChainId();
-  if (id !== CHAIN_ID) throw new Error(`This node is on chain ${id}. Use a node of Robinhood Chain (${CHAIN_ID}).`);
-  const head = await c.getBlock(), n = head.number;
+  const address = getAddress(input), c = await connect(url), head = await c.getBlock(), n = head.number;
   const held = async (blockNumber: bigint) => {
     const [eth, usdg] = await Promise.all([c.getBalance({ address, blockNumber }), c.readContract({ address: USDG, abi: erc20Abi, functionName: "balanceOf", args: [address], blockNumber })]);
     return { eth: formatUnits(eth, 18), usdg: formatUnits(usdg, 6) };

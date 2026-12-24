@@ -7,7 +7,7 @@ A normal address shows its balance, its history and its activity. This tool read
 ## Command
 
 ```sh
-npx -y https://github.com/whispay-research/aria/releases/download/v0.2.0/whispay-aria-0.2.0.tgz <0x address>
+npx -y https://github.com/whispay-research/aria/releases/download/v0.3.0/whispay-aria-0.3.0.tgz <0x address>
 ```
 
 The report contains:
@@ -17,6 +17,8 @@ The report contains:
 - the number of transactions that the address sent
 - a note when the address has code
 - a note when the address registered a Whispay address in the ERC-6538 registry
+
+`--contacts <n>` also shows each address that moved USDG to or from this address in the last `n` blocks. The default public node allows 100 blocks in one request, so 50,000 blocks is the limit there. With your own node, use a larger `--step`.
 
 Use `--json` for JSON. Use `--rpc <url>` for your own archive node.
 
@@ -34,6 +36,7 @@ r.past;  // balances in the past, with the block and its time
 
 - The node that you use can see which address you check.
 - The report reads ETH and USDG only. It does not read other tokens.
+- The contact list reads USDG transfers only. An ETH transfer leaves no log.
 - The report does not guess the owner of an address.
 
 ## Test

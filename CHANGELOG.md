@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.0
+
+Adds `--contacts` and `contacts`. They show who moved USDG to or from the address in the last blocks.
+
 ## v0.2.0
 
 Reads the ERC-6538 registry and tells you when the address registered a Whispay address.

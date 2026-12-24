@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { encodeAbiParameters, pad, toHex, zeroHash } from "viem";
-import { explain, REGISTRY, report } from "../src/index.ts";
+import { encodeAbiParameters, encodeEventTopics, pad, parseAbi, toHex, zeroHash } from "viem";
+import { contacts, explain, REGISTRY, report, USDG } from "../src/index.ts";
 import { node } from "./node.ts";
 
 const A = "0x1111111111111111111111111111111111111111", HEAD = 10_000_000;
@@ -32,4 +32,19 @@ test("refuses a bad address and a different chain", async () => {
 test("shows a registered Whispay address", async () => {
   const n = await node(answers("0x", "0x1234"));
   try { const r = await report(A, n.url); assert.equal(r.registered, true); assert.ok(r.leaks.some((l) => l.startsWith("Whispay:"))); } finally { n.close(); }
+});
+const B = `0x${"2".repeat(40)}` as const, C = `0x${"3".repeat(40)}` as const, transfer = parseAbi(["event Transfer(address indexed from, address indexed to, uint256 value)"]);
+/** A node that filters logs as a real node does. */
+const ledger = (moves: [string, string, number, number][]) => ({ eth_chainId: "0x1237", eth_blockNumber: toHex(1000), eth_getLogs: ([q]: any[]) => moves
+  .map(([from, to, usdg, at]) => ({ at, topics: encodeEventTopics({ abi: transfer, eventName: "Transfer", args: { from: from as any, to: to as any } }), usdg }))
+  .filter((m) => m.at >= Number(q.fromBlock) && m.at <= Number(q.toBlock) && q.topics.every((t: string | null, i: number) => !t || t === m.topics[i]))
+  .map((m) => ({ address: USDG, topics: m.topics, data: pad(toHex(m.usdg * 1e6), { size: 32 }), blockNumber: toHex(m.at), blockHash: zeroHash, transactionHash: zeroHash, transactionIndex: "0x0", logIndex: "0x0", removed: false })) });
+test("lists who moved USDG with the address, inside the range only", async () => {
+  const n = await node(ledger([[A, B, 5, 990], [B, A, 2, 850], [C, A, 1, 801], [C, A, 9, 800], [A, A, 7, 900], [B, C, 4, 900]]));
+  try {
+    const r = await contacts(A, 200, { rpc: n.url });
+    assert.deepEqual([r.fromBlock, r.toBlock], [801, 1000]);
+    assert.deepEqual(r.list, [{ address: B, in: "2", out: "5", transfers: 2 }, { address: C, in: "1", out: "0", transfers: 1 }]);
+    for (const bad of [0, 1.5, NaN, 50_001]) await assert.rejects(contacts(A, bad, { rpc: n.url }), /500 requests/);
+  } finally { n.close(); }
 });
