@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.5.0
+
+Adds `--days`. The report reads the balances on the days that you select.
+
 ## v0.4.0
 
 Accepts more than one address. With `--contacts`, it shows direct transfers and shared contacts.

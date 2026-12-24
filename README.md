@@ -7,13 +7,13 @@ A normal address shows its balance, its history and its activity. This tool read
 ## Command
 
 ```sh
-npx -y https://github.com/whispay-research/aria/releases/download/v0.4.0/whispay-aria-0.4.0.tgz <0x address>
+npx -y https://github.com/whispay-research/aria/releases/download/v0.5.0/whispay-aria-0.5.0.tgz <0x address>
 ```
 
 The report contains:
 
 - the ETH and USDG balances now
-- the balances 1, 7 and 30 days ago
+- the balances 1, 7 and 30 days ago, or on the days in `--days 2,14,90`
 - the number of transactions that the address sent
 - a note when the address has code
 - a note when the address registered a Whispay address in the ERC-6538 registry

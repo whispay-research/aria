@@ -55,3 +55,10 @@ test("finds what connects two addresses", async () => {
     assert.deepEqual(r, { direct: [[A, B]], shared: [{ address: C, with: [A, B] }] });
   } finally { n.close(); }
 });
+test("reads the days that you select", async () => {
+  const n = await node(answers("0x"));
+  try {
+    assert.deepEqual((await report(A, n.url, [2, 3])).past.map((p) => p.days), [2, 3]); assert.deepEqual((await report(A, n.url, [])).past, []);
+    for (const bad of [[0], [1.5], [NaN], Array(31).fill(1)]) await assert.rejects(report(A, n.url, bad), /whole number/);
+  } finally { n.close(); }
+});

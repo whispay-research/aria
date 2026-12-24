@@ -6,6 +6,7 @@ const HELP = `See what an address on Robinhood Chain shows to everyone.
 
   whispay-aria <0x address>...
 
+  --days <list>   days in the past for the balances (default 1,7,30)
   --contacts <n>  show who moved USDG with this address in the last n blocks
                   with two or more addresses, also show what connects them
   --step <n>      blocks in one request (default 100, the limit of the public node)
@@ -14,11 +15,12 @@ const HELP = `See what an address on Robinhood Chain shows to everyone.
 
 The node that you use can see which address you check.`;
 try {
-  const { values: o, positionals: list } = parseArgs({ allowPositionals: true, options: { contacts: { type: "string" }, step: { type: "string", default: "100" }, rpc: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
+  const { values: o, positionals: list } = parseArgs({ allowPositionals: true, options: { days: { type: "string", default: "1,7,30" }, contacts: { type: "string" }, step: { type: "string", default: "100" }, rpc: { type: "string" }, json: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
   if (o.help || !list.length) { console.log(HELP); process.exit(o.help ? 0 : 1); }
+  const days = o.days.split(",").map(Number);
   const all: (Report & { contacts?: Contacts })[] = [];
   // One at a time, because a public node limits the number of requests.
-  for (const a of new Set(list.map((x) => x.toLowerCase()))) all.push({ ...(await report(a, o.rpc)), ...(o.contacts === undefined ? {} : { contacts: await contacts(a, Number(o.contacts), { rpc: o.rpc, step: Number(o.step) }) }) });
+  for (const a of new Set(list.map((x) => x.toLowerCase()))) all.push({ ...(await report(a, o.rpc, days)), ...(o.contacts === undefined ? {} : { contacts: await contacts(a, Number(o.contacts), { rpc: o.rpc, step: Number(o.step) }) }) });
   const joined = o.contacts !== undefined && all.length > 1 ? links(all.map((r) => r.contacts!)) : undefined;
   if (o.json) console.log(JSON.stringify(list.length === 1 ? all[0] : { reports: all, links: joined }, null, 2));
   else {

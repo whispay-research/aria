@@ -62,6 +62,7 @@ export function explain(r: Omit<Report, "leaks">): string[] {
 
 export async function report(input: string, url = RPC, days = [1, 7, 30]): Promise<Report> {
   if (!isAddress(input, { strict: false })) throw new Error("Type a full address. It starts with 0x and has 42 characters.");
+  if (days.length > 30 || days.some((d) => !Number.isInteger(d) || d < 1 || d > 3650)) throw new Error("Use 30 days values at most. Each one is a whole number from 1 to 3650.");
   const address = getAddress(input), c = await connect(url), head = await c.getBlock(), n = head.number;
   const held = async (blockNumber: bigint) => {
     const [eth, usdg] = await Promise.all([c.getBalance({ address, blockNumber }), c.readContract({ address: USDG, abi: erc20Abi, functionName: "balanceOf", args: [address], blockNumber })]);
