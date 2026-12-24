@@ -7,7 +7,7 @@ A normal address shows its balance, its history and its activity. This tool read
 ## Command
 
 ```sh
-npx -y https://github.com/whispay-research/aria/releases/download/v0.1.0/whispay-aria-0.1.0.tgz <0x address>
+npx -y https://github.com/whispay-research/aria/releases/download/v0.2.0/whispay-aria-0.2.0.tgz <0x address>
 ```
 
 The report contains:
@@ -16,6 +16,7 @@ The report contains:
 - the balances 1, 7 and 30 days ago
 - the number of transactions that the address sent
 - a note when the address has code
+- a note when the address registered a Whispay address in the ERC-6538 registry
 
 Use `--json` for JSON. Use `--rpc <url>` for your own archive node.
 
