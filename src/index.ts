@@ -79,3 +79,11 @@ export async function report(input: string, url = RPC, days = [1, 7, 30]): Promi
   const r = { address, block: Number(n), at: time(head.timestamp), ...now, sent, contract: !!code && code !== "0x", registered: meta !== "0x", past };
   return { ...r, leaks: explain(r) };
 }
+
+/** The report as Markdown, for a document or an issue. All values come from the chain, so no text needs an escape. */
+export function toMarkdown(r: Report & { contacts?: Contacts }) {
+  const rows = [["Now", r.at, r.eth, r.usdg], ...r.past.map((p) => [`${p.days} day${p.days === 1 ? "" : "s"} ago`, p.at, p.eth, p.usdg])];
+  const out = [`## ${r.address}`, "", `Block ${r.block}`, "", ...r.leaks.map((l) => `- ${l}`), "", "| | Time | ETH | USDG |", "|---|---|---|---|", ...rows.map((x) => `| ${x.join(" | ")} |`)];
+  if (r.contacts) out.push("", `USDG contacts in blocks ${r.contacts.fromBlock} to ${r.contacts.toBlock}: ${r.contacts.list.length}`, ...(r.contacts.list.length ? ["", "| Address | In | Out | Transfers |", "|---|---|---|---|", ...r.contacts.list.map((x) => `| ${x.address} | ${x.in} | ${x.out} | ${x.transfers} |`)] : []));
+  return `${out.join("\n")}\n`;
+}

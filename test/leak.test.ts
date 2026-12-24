@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { encodeAbiParameters, encodeEventTopics, pad, parseAbi, toHex, zeroHash } from "viem";
-import { contacts, explain, links, REGISTRY, report, USDG } from "../src/index.ts";
+import { contacts, explain, links, REGISTRY, report, toMarkdown, USDG } from "../src/index.ts";
 import { node } from "./node.ts";
 
 const A = "0x1111111111111111111111111111111111111111", HEAD = 10_000_000;
@@ -61,4 +61,8 @@ test("reads the days that you select", async () => {
     assert.deepEqual((await report(A, n.url, [2, 3])).past.map((p) => p.days), [2, 3]); assert.deepEqual((await report(A, n.url, [])).past, []);
     for (const bad of [[0], [1.5], [NaN], Array(31).fill(1)]) await assert.rejects(report(A, n.url, bad), /whole number/);
   } finally { n.close(); }
+});
+test("the Markdown holds one row for each time and each contact", async () => {
+  const n = await node({ ...answers("0x"), ...ledger([[A, B, 5, 990]]) });
+  try { const md = toMarkdown({ ...(await report(A, n.url)), contacts: await contacts(A, 100, { rpc: n.url }) }); assert.equal(md.match(/^\| (Now|\d+ days? ago) /gm)!.length, 3); assert.ok(md.includes(`| ${B} | 0 | 5 | 1 |`)); } finally { n.close(); }
 });

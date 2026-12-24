@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.6.0
+
+Adds `--markdown` and `toMarkdown`.
+
 ## v0.5.0
 
 Adds `--days`. The report reads the balances on the days that you select.

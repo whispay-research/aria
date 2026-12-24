@@ -7,7 +7,7 @@ A normal address shows its balance, its history and its activity. This tool read
 ## Command
 
 ```sh
-npx -y https://github.com/whispay-research/aria/releases/download/v0.5.0/whispay-aria-0.5.0.tgz <0x address>
+npx -y https://github.com/whispay-research/aria/releases/download/v0.6.0/whispay-aria-0.6.0.tgz <0x address>
 ```
 
 The report contains:
@@ -22,7 +22,7 @@ The report contains:
 
 Give two or more addresses with `--contacts` to see what connects them: transfers between them, and other addresses that they share. An exchange or an app can also be a shared address, so a link does not show that one person owns both.
 
-Use `--json` for JSON. Use `--rpc <url>` for your own archive node.
+Use `--markdown` for a document. Use `--json` for JSON. Use `--rpc <url>` for your own archive node.
 
 ## Library
 

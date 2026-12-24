@@ -1,6 +1,6 @@
 {
   "name": "whispay-aria",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "See what an address on Robinhood Chain shows to everyone.",
   "license": "Apache-2.0",
   "type": "module",
